@@ -1,5 +1,5 @@
 # === Build stage (uv로 100배 빠른 설치) ===
-FROM python:3.12-slim AS builder
+FROM python:3.14-slim AS builder
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
@@ -13,7 +13,7 @@ COPY pyproject.toml .
 RUN uv pip install --system --no-cache .
 
 # === Production stage ===
-FROM python:3.12-slim
+FROM python:3.14-slim
 
 RUN groupadd -r trendbot && useradd -r -g trendbot trendbot
 
