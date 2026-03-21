@@ -1,0 +1,83 @@
+services:
+  # === TrendBot API ===
+  api:
+    build: .
+    container_name: trendbot-api
+    ports:
+      - "8080:8080"
+    env_file:
+      - config/.env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - trendbot
+
+  # === PostgreSQL ===
+  db:
+    image: postgres:16-alpine
+    container_name: trendbot-db
+    environment:
+      POSTGRES_DB: trendbot
+      POSTGRES_USER: trendbot
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trendbot"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - trendbot
+
+  # === n8n (자동화 엔진) ===
+  n8n:
+    image: n8nio/n8n:1.76.1
+    container_name: trendbot-n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Asia/Seoul
+      - N8N_SECURE_COOKIE=false
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD_FILE=/run/secrets/n8n_password
+    secrets:
+      - n8n_password
+    volumes:
+      - n8n_data:/home/node/.n8n
+    restart: unless-stopped
+    networks:
+      - trendbot
+
+  # === Qdrant (벡터 DB) ===
+  qdrant:
+    image: qdrant/qdrant:v1.13.2
+    container_name: trendbot-qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+    networks:
+      - trendbot
+
+secrets:
+  db_password:
+    file: ./config/secrets/db_password.txt
+  n8n_password:
+    file: ./config/secrets/n8n_password.txt
+
+volumes:
+  pg_data:
+  n8n_data:
+  qdrant_data:
+
+networks:
+  trendbot:
+    driver: bridge

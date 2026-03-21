@@ -1,0 +1,52 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(*)",
+      "Edit(*)",
+      "Write(*)",
+      "Glob(*)",
+      "Grep(*)",
+      "Read(*)",
+      "WebSearch(*)",
+      "WebFetch(*)"
+    ],
+    "deny": [
+      "Edit(.env*)",
+      "Write(.env*)",
+      "Read(.env*)",
+      "Edit(config/.env*)",
+      "Write(config/.env*)",
+      "Read(config/.env*)",
+      "Edit(config/secrets/*)",
+      "Write(config/secrets/*)",
+      "Read(config/secrets/*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_response.filePath // .tool_input.file_path' | { read -r f; echo \"$f\" | grep -qE '\\.py$' && ruff check --fix \"$f\" && ruff format \"$f\"; } 2>/dev/null || true",
+            "timeout": 15,
+            "statusMessage": "Auto-linting Python file..."
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "manual|auto",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"systemMessage\": \"PRESERVE: Current sprint tasks, blocking issues, and recent file changes. Project: TrendBot (AI trend content business). Tech: Claude API main + Ollama fallback, FastAPI, n8n, DGX Spark.\"}'",
+            "statusMessage": "Preserving project context..."
+          }
+        ]
+      }
+    ]
+  }
+}

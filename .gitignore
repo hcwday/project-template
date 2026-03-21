@@ -1,0 +1,43 @@
+# Environment (P0: 시크릿 보호)
+.env
+.env.*
+config/.env
+config/.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Data (local only)
+data/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.log
+
+# n8n data
+config/n8n/data/
+
+# Test
+.coverage
+htmlcov/
+.pytest_cache/
+
+# uv
+uv.lock
+
+# Secrets
+config/secrets/
